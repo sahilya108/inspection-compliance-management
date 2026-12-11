@@ -10,7 +10,8 @@ import java.time.LocalDateTime;
                 columnNames = {"organization_id", "site_code"}
         )
 )
-public class Site {
+public class
+Site {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
