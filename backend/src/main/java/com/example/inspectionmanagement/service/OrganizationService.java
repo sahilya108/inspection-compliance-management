@@ -1,7 +1,10 @@
 package com.example.inspectionmanagement.service;
 
 import com.example.inspectionmanagement.dto.*;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
+
 
 public interface OrganizationService {
 

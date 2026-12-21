@@ -1,11 +1,16 @@
 
 package com.example.inspectionmanagement.controller;
 
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.example.inspectionmanagement.dto.LoginRequest;
 import com.example.inspectionmanagement.dto.LoginResponse;
 import com.example.inspectionmanagement.service.AuthService;
+
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")

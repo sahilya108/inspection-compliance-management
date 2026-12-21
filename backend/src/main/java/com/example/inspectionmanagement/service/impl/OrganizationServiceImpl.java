@@ -1,10 +1,13 @@
 package com.example.inspectionmanagement.service.impl;
 
-import com.example.inspectionmanagement.dto.*;
+import com.example.inspectionmanagement.dto.OrganizationRequest;
+import com.example.inspectionmanagement.dto.OrganizationResponse;
 import com.example.inspectionmanagement.entity.Organization;
-import com.example.inspectionmanagement.exception.*;
+import com.example.inspectionmanagement.exception.DuplicateResourceException;
+import com.example.inspectionmanagement.exception.ResourceNotFoundException;
 import com.example.inspectionmanagement.repository.OrganizationRepository;
 import com.example.inspectionmanagement.service.OrganizationService;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,69 +17,90 @@ import java.util.List;
 @Transactional
 public class OrganizationServiceImpl implements OrganizationService {
 
-    private final OrganizationRepository repository;
+    private final OrganizationRepository organizationRepository;
 
-    public OrganizationServiceImpl(OrganizationRepository repository) {
-        this.repository = repository;
+    public OrganizationServiceImpl(OrganizationRepository organizationRepository) {
+        this.organizationRepository = organizationRepository;
     }
 
     @Override
     public OrganizationResponse create(OrganizationRequest request) {
-        if (repository.existsByOrganizationCode(request.organizationCode())) {
-            throw new DuplicateResourceException("Organization code already exists");
+
+        if (organizationRepository.existsByOrganizationCode(
+                request.organizationCode())) {
+            throw new DuplicateResourceException(
+                    "Organization code already exists");
         }
 
         Organization organization = new Organization();
+
         map(request, organization);
 
-        return OrganizationResponse.from(repository.save(organization));
+        organization.setActive(true);
+
+        return OrganizationResponse.from(
+                organizationRepository.save(organization));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<OrganizationResponse> getAll() {
-        return repository.findAll().stream()
-                .map(OrganizationResponse::from).toList();
+
+        return organizationRepository.findAll()
+                .stream()
+                .map(OrganizationResponse::from)
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public OrganizationResponse getById(Long id) {
-        return OrganizationResponse.from(find(id));
+
+        return OrganizationResponse.from(findOrganization(id));
     }
 
     @Override
     public OrganizationResponse update(Long id, OrganizationRequest request) {
-        Organization organization = find(id);
 
-        if (repository.existsByOrganizationCodeAndIdNot(
+        Organization organization = findOrganization(id);
+
+        if (organizationRepository.existsByOrganizationCodeAndIdNot(
                 request.organizationCode(), id)) {
-            throw new DuplicateResourceException("Organization code already exists");
+            throw new DuplicateResourceException(
+                    "Organization code already exists");
         }
 
         map(request, organization);
-        return OrganizationResponse.from(repository.save(organization));
+
+        return OrganizationResponse.from(
+                organizationRepository.save(organization));
     }
 
     @Override
     public void deactivate(Long id) {
-        Organization organization = find(id);
+
+        Organization organization = findOrganization(id);
+
         organization.setActive(false);
-        repository.save(organization);
+
+        organizationRepository.save(organization);
     }
 
-    private Organization find(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Organization not found: " + id));
+    private Organization findOrganization(Long id) {
+
+        return organizationRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Organization not found: " + id));
     }
 
-    private void map(OrganizationRequest r, Organization o) {
-        o.setOrganizationName(r.organizationName());
-        o.setOrganizationCode(r.organizationCode());
-        o.setEmail(r.email());
-        o.setPhone(r.phone());
-        o.setAddress(r.address());
-        o.setDescription(r.description());
+    private void map(OrganizationRequest request, Organization organization) {
+
+        organization.setOrganizationName(request.organizationName());
+        organization.setOrganizationCode(request.organizationCode());
+        organization.setEmail(request.email());
+        organization.setPhone(request.phone());
+        organization.setAddress(request.address());
+        organization.setDescription(request.description());
     }
 }
