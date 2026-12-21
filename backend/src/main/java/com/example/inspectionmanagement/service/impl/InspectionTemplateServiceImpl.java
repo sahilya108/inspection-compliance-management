@@ -104,5 +104,6 @@ public class InspectionTemplateServiceImpl implements InspectionTemplateService 
         t.setTemplateCode(r.templateCode());
         t.setDescription(r.description());
         t.setCategory(r.category());
+        t.setInspectionType(r.inspectionType());
     }
 }

@@ -19,6 +19,9 @@ public class InspectionTemplate {
 
     @Column(nullable = false, unique = true, length = 50)
     private String templateCode;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
+    private InspectionType inspectionType;
 
     private String category;
 
@@ -51,4 +54,11 @@ public class InspectionTemplate {
     public void setActive(boolean value) { this.active = value; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public InspectionType getInspectionType() {
+        return inspectionType;
+    }
+
+    public void setInspectionType(InspectionType inspectionType) {
+        this.inspectionType = inspectionType;
+    }
 }
