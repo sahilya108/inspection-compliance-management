@@ -5,7 +5,8 @@ import jakarta.validation.constraints.NotNull;
 
 public record InspectionResultRequest(
         @NotNull Long questionId,
-        @NotNull InspectionResultStatus resultStatus,
+        InspectionResultStatus resultStatus,
+        String responseValue,
         String remarks,
         String evidenceReference
 ) {}

@@ -26,6 +26,19 @@ public class TemplateQuestion {
 
     private LocalDateTime createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private QuestionRiskLevel riskLevel = QuestionRiskLevel.MEDIUM;
+
+    @Column(nullable = false)
+    private boolean evidenceRequired = false;
+
+    @Column(length = 500)
+    private String regulatoryReference;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20, nullable = false)
+    private QuestionResponseType responseType = QuestionResponseType.PASS_FAIL;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -43,4 +56,35 @@ public class TemplateQuestion {
     public boolean isRequired() { return required; }
     public void setRequired(boolean value) { this.required = value; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public QuestionRiskLevel getRiskLevel() {
+        return riskLevel;
+    }
+
+    public void setRiskLevel(QuestionRiskLevel riskLevel) {
+        this.riskLevel = riskLevel;
+    }
+
+    public boolean isEvidenceRequired() {
+        return evidenceRequired;
+    }
+
+    public void setEvidenceRequired(boolean evidenceRequired) {
+        this.evidenceRequired = evidenceRequired;
+    }
+
+    public String getRegulatoryReference() {
+        return regulatoryReference;
+    }
+
+    public void setRegulatoryReference(String regulatoryReference) {
+        this.regulatoryReference = regulatoryReference;
+    }
+
+    public QuestionResponseType getResponseType() {
+        return responseType;
+    }
+
+    public void setResponseType(QuestionResponseType responseType) {
+        this.responseType = responseType;
+    }
 }

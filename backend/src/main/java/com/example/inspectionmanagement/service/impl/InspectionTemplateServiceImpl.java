@@ -72,15 +72,32 @@ public class InspectionTemplateServiceImpl implements InspectionTemplateService 
         InspectionTemplate t = findTemplate(r.templateId());
 
         if (!t.isActive()) {
-            throw new IllegalArgumentException("Cannot add question to inactive template");
+            throw new IllegalArgumentException(
+                    "Cannot add question to inactive template"
+            );
         }
 
         TemplateQuestion q = new TemplateQuestion();
+
         q.setTemplate(t);
         q.setQuestionText(r.questionText());
         q.setCategory(r.category());
         q.setDisplayOrder(r.displayOrder());
         q.setRequired(r.required());
+
+        q.setRiskLevel(
+                r.riskLevel() != null
+                        ? r.riskLevel()
+                        : QuestionRiskLevel.MEDIUM
+        );
+
+        q.setEvidenceRequired(r.evidenceRequired());
+        q.setRegulatoryReference(r.regulatoryReference());
+        q.setResponseType(
+                r.responseType() != null
+                        ? r.responseType()
+                        : QuestionResponseType.PASS_FAIL
+        );
 
         return TemplateQuestionResponse.from(questionRepository.save(q));
     }
