@@ -28,6 +28,9 @@ public class InspectionResult {
     @Enumerated(EnumType.STRING)
     private InspectionResultStatus resultStatus;
 
+    @Column(length = 2000)
+    private String responseValue;
+
     @Column(length = 1000)
     private String remarks;
 
@@ -61,4 +64,11 @@ public class InspectionResult {
     public void setEvidenceReference(String value) { this.evidenceReference = value; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public String getResponseValue() {
+        return responseValue;
+    }
+
+    public void setResponseValue(String responseValue) {
+        this.responseValue = responseValue;
+    }
 }

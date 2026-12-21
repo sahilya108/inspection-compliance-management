@@ -127,6 +127,7 @@ public class InspectionServiceImpl implements InspectionService {
     @Override
     public InspectionResultResponse submitResult(
             Long id, InspectionResultRequest r) {
+
         Inspection i = findInspection(id);
 
         if (i.getStatus() != InspectionStatus.IN_PROGRESS) {
@@ -146,10 +147,49 @@ public class InspectionServiceImpl implements InspectionService {
                     "Result already submitted for this question");
         }
 
+        // Validate answer according to question response type
+        switch (q.getResponseType()) {
+
+            case YES_NO -> {
+                if (r.responseValue() == null ||
+                        !(r.responseValue().equalsIgnoreCase("YES") ||
+                                r.responseValue().equalsIgnoreCase("NO"))) {
+                    throw new IllegalArgumentException(
+                            "Answer must be YES or NO");
+                }
+            }
+
+            case PASS_FAIL -> {
+                if (r.resultStatus() == null) {
+                    throw new IllegalArgumentException(
+                            "Result status is required for PASS_FAIL questions");
+                }
+            }
+
+            case TEXT -> {
+                if (r.responseValue() == null ||
+                        r.responseValue().isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Text answer is required");
+                }
+            }
+
+            case NUMBER -> {
+                try {
+                    Double.parseDouble(r.responseValue());
+                } catch (Exception e) {
+                    throw new IllegalArgumentException(
+                            "Answer must be a valid number");
+                }
+            }
+        }
+
         InspectionResult result = new InspectionResult();
+
         result.setInspection(i);
         result.setQuestion(q);
         result.setResultStatus(r.resultStatus());
+        result.setResponseValue(r.responseValue());
         result.setRemarks(r.remarks());
         result.setEvidenceReference(r.evidenceReference());
 
