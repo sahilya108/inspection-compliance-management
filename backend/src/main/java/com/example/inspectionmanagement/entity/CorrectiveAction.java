@@ -30,6 +30,7 @@ public class CorrectiveAction {
     private LocalDate completedDate;
 
     @Enumerated(EnumType.STRING)
+
     private InspectionPriority priority = InspectionPriority.MEDIUM;
 
     @Enumerated(EnumType.STRING)

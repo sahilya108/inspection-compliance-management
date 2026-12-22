@@ -2,6 +2,7 @@ package com.example.inspectionmanagement.entity;
 
 import com.example.inspectionmanagement.enums.InspectionPriority;
 import com.example.inspectionmanagement.enums.InspectionStatus;
+import com.example.inspectionmanagement.enums.AssignmentStatus;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,6 +46,17 @@ public class Inspection {
     @Column(length = 1000)
     private String remarks;
 
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_by_id")
+    private User assignedBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "assignment_status", length = 20)
+    private AssignmentStatus assignmentStatus = AssignmentStatus.ASSIGNED;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -82,4 +94,27 @@ public class Inspection {
     public void setRemarks(String value) { this.remarks = value; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public User getAssignedBy() {
+        return assignedBy;
+    }
+
+    public void setAssignedBy(User assignedBy) {
+        this.assignedBy = assignedBy;
+    }
+
+    public AssignmentStatus getAssignmentStatus() {
+        return assignmentStatus;
+    }
+
+    public void setAssignmentStatus(AssignmentStatus assignmentStatus) {
+        this.assignmentStatus = assignmentStatus;
+    }
 }

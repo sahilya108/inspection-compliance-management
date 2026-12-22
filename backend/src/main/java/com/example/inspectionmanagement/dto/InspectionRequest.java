@@ -12,6 +12,7 @@ public record InspectionRequest(
         Long assetId,
         @NotNull Long inspectorId,
         @NotNull LocalDate scheduledDate,
+        LocalDate dueDate,
         InspectionPriority priority,
         String remarks
 ) {}
