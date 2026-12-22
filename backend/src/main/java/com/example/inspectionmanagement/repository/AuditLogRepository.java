@@ -1,3 +1,4 @@
+
 package com.example.inspectionmanagement.repository;
 
 import com.example.inspectionmanagement.entity.AuditLog;
@@ -9,20 +10,23 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 
-public interface AuditLogRepository
-        extends JpaRepository<AuditLog, Long> {
+public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     @Query("""
         SELECT a FROM AuditLog a
-        WHERE (:actorEmail IS NULL OR
-               LOWER(a.actorEmail) LIKE LOWER(CONCAT('%', :actorEmail, '%')))
-        AND (:module IS NULL OR
-             LOWER(a.module) = LOWER(:module))
-        AND (:action IS NULL OR
-             LOWER(a.action) = LOWER(:action))
-        AND (:fromDate IS NULL OR a.createdAt >= :fromDate)
-        AND (:toDate IS NULL OR a.createdAt < :toDate)
-        ORDER BY a.createdAt DESC
+        WHERE
+            (:actorEmail IS NULL OR
+                LOWER(a.actorEmail) LIKE CONCAT('%', LOWER(CAST(:actorEmail AS string)), '%'))
+        AND
+            (:module IS NULL OR
+                LOWER(a.module) = LOWER(CAST(:module AS string)))
+        AND
+            (:action IS NULL OR
+                LOWER(a.action) = LOWER(CAST(:action AS string)))
+        AND
+            (CAST(:fromDate AS timestamp) IS NULL OR a.createdAt >= :fromDate)
+        AND
+            (CAST(:toDate AS timestamp) IS NULL OR a.createdAt < :toDate)
         """)
     Page<AuditLog> search(
             @Param("actorEmail") String actorEmail,
