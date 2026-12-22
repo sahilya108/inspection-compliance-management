@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/api/audit-logs/**").hasRole("SYSTEM_ADMIN")
                         .requestMatchers("/api/users/me/password").authenticated()
                         .requestMatchers("/api/users/**").hasRole("SYSTEM_ADMIN")
                         .anyRequest().authenticated())
