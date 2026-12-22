@@ -3,6 +3,7 @@ package com.example.inspectionmanagement.controller;
 import com.example.inspectionmanagement.dto.*;
 import com.example.inspectionmanagement.service.InspectionService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ public class InspectionController {
 
     private final InspectionService service;
 
+    
     public InspectionController(InspectionService service) {
         this.service = service;
     }
@@ -64,5 +66,46 @@ public class InspectionController {
     @PatchMapping("/{id}/complete")
     public ResponseEntity<InspectionResponse> complete(@PathVariable Long id) {
         return ResponseEntity.ok(service.complete(id));
+    }
+
+    // Manager reassigns an inspection
+    @PatchMapping("/{id}/assignment")
+    public ResponseEntity<InspectionResponse> reassign(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignmentRequest request) {
+
+        return ResponseEntity.ok(service.reassign(id, request));
+    }
+
+    // Inspector accepts assignment
+    @PatchMapping("/{id}/assignment/accept")
+    public ResponseEntity<InspectionResponse> acceptAssignment(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(service.acceptAssignment(id));
+    }
+
+    // Inspector rejects assignment
+    @PatchMapping("/{id}/assignment/reject")
+    public ResponseEntity<InspectionResponse> rejectAssignment(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignmentDecisionRequest request) {
+
+        return ResponseEntity.ok(
+                service.rejectAssignment(id, request));
+    }
+
+    // Inspector views own assignments
+    @GetMapping("/my-assignments")
+    public ResponseEntity<List<InspectionResponse>> getMyAssignments() {
+
+        return ResponseEntity.ok(service.getMyAssignments());
+    }
+
+    // Manager views overdue inspections
+    @GetMapping("/overdue")
+    public ResponseEntity<List<InspectionResponse>> getOverdueInspections() {
+
+        return ResponseEntity.ok(service.getOverdueInspections());
     }
 }
