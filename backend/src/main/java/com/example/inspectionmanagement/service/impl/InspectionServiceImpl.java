@@ -7,6 +7,7 @@ import com.example.inspectionmanagement.exception.*;
 import com.example.inspectionmanagement.repository.*;
 import com.example.inspectionmanagement.service.InspectionService;
 
+import com.example.inspectionmanagement.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.Authentication;
@@ -27,6 +28,7 @@ public class InspectionServiceImpl implements InspectionService {
     private final SiteRepository siteRepository;
     private final AssetRepository assetRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public InspectionServiceImpl(
             InspectionRepository inspectionRepository,
@@ -35,7 +37,7 @@ public class InspectionServiceImpl implements InspectionService {
             InspectionResultRepository resultRepository,
             SiteRepository siteRepository,
             AssetRepository assetRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository, NotificationService notificationService) {
 
         this.inspectionRepository = inspectionRepository;
         this.templateRepository = templateRepository;
@@ -44,6 +46,7 @@ public class InspectionServiceImpl implements InspectionService {
         this.siteRepository = siteRepository;
         this.assetRepository = assetRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     // =========================
@@ -184,8 +187,20 @@ public class InspectionServiceImpl implements InspectionService {
                         : r.priority());
         inspection.setRemarks(r.remarks());
 
-        return InspectionResponse.from(
-                inspectionRepository.save(inspection));
+        Inspection saved = inspectionRepository.save(inspection);
+
+        notificationService.createNotification(
+                inspector.getId(),
+                NotificationType.INSPECTION_ASSIGNED,
+                NotificationPriority.HIGH,
+                "New Inspection Assigned",
+                "You have been assigned inspection " + saved.getInspectionCode(),
+                "INSPECTION",
+                saved.getId(),
+                "INSPECTION_ASSIGNED_" + saved.getId()
+        );
+
+        return InspectionResponse.from(saved);
     }
 
     // =========================
@@ -474,8 +489,21 @@ public class InspectionServiceImpl implements InspectionService {
         inspection.setAssignedBy(manager);
         inspection.setAssignmentStatus(AssignmentStatus.ASSIGNED);
 
-        return InspectionResponse.from(
-                inspectionRepository.save(inspection));
+        Inspection saved = inspectionRepository.save(inspection);
+
+        notificationService.createNotification(
+                inspector.getId(),
+                NotificationType.INSPECTION_ASSIGNED,
+                NotificationPriority.HIGH,
+                "Inspection Reassigned",
+                "Inspection " + saved.getInspectionCode() + " has been assigned to you.",
+                "INSPECTION",
+                saved.getId(),
+                "INSPECTION_REASSIGNED_" + saved.getId() + "_"
+                        + inspector.getId() + "_" + saved.getDueDate()
+        );
+
+        return InspectionResponse.from(saved);
     }
 
     // =========================
@@ -509,8 +537,23 @@ public class InspectionServiceImpl implements InspectionService {
 
         inspection.setAssignmentStatus(AssignmentStatus.ACCEPTED);
 
-        return InspectionResponse.from(
-                inspectionRepository.save(inspection));
+        Inspection saved = inspectionRepository.save(inspection);
+
+        if (saved.getAssignedBy() != null) {
+            notificationService.createNotification(
+                    saved.getAssignedBy().getId(),
+                    NotificationType.ASSIGNMENT_ACCEPTED,
+                    NotificationPriority.MEDIUM,
+                    "Inspection Assignment Accepted",
+                    currentUser.getFullName() + " accepted inspection "
+                            + saved.getInspectionCode(),
+                    "INSPECTION",
+                    saved.getId(),
+                    "ASSIGNMENT_ACCEPTED_" + saved.getId()
+            );
+        }
+
+        return InspectionResponse.from(saved);
     }
 
     // =========================
@@ -556,8 +599,24 @@ public class InspectionServiceImpl implements InspectionService {
         // Preserve the original inspection remarks.
         // Rejection reason is not stored separately by this implementation.
 
-        return InspectionResponse.from(
-                inspectionRepository.save(inspection));
+        Inspection saved = inspectionRepository.save(inspection);
+
+        if (saved.getAssignedBy() != null) {
+            notificationService.createNotification(
+                    saved.getAssignedBy().getId(),
+                    NotificationType.ASSIGNMENT_REJECTED,
+                    NotificationPriority.HIGH,
+                    "Inspection Assignment Rejected",
+                    currentUser.getFullName() + " rejected inspection "
+                            + saved.getInspectionCode()
+                            + ". Remarks: " + request.remarks(),
+                    "INSPECTION",
+                    saved.getId(),
+                    "ASSIGNMENT_REJECTED_" + saved.getId()
+            );
+        }
+
+        return InspectionResponse.from(saved);
     }
 
     // =========================
