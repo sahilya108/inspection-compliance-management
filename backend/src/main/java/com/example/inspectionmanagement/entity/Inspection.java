@@ -8,7 +8,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "inspections")
+@Table(
+        name = "inspections",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_inspection_schedule_occurrence",
+                        columnNames = {"recurring_schedule_id", "scheduled_date"}
+                )
+        }
+)
 public class Inspection {
 
     @Id
@@ -56,6 +64,10 @@ public class Inspection {
     @Enumerated(EnumType.STRING)
     @Column(name = "assignment_status", length = 20)
     private AssignmentStatus assignmentStatus = AssignmentStatus.ASSIGNED;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recurring_schedule_id")
+    private RecurringSchedule recurringSchedule;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -116,5 +128,13 @@ public class Inspection {
 
     public void setAssignmentStatus(AssignmentStatus assignmentStatus) {
         this.assignmentStatus = assignmentStatus;
+    }
+
+    public RecurringSchedule getRecurringSchedule() {
+        return recurringSchedule;
+    }
+
+    public void setRecurringSchedule(RecurringSchedule recurringSchedule) {
+        this.recurringSchedule = recurringSchedule;
     }
 }
