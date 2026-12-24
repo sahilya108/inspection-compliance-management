@@ -2,12 +2,21 @@ package com.example.inspectionmanagement.entity;
 
 import com.example.inspectionmanagement.enums.ComplianceStatus;
 import jakarta.persistence.*;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "compliance_assessments")
+@Table(
+        name = "compliance_assessments",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_compliance_schedule_occurrence",
+                        columnNames = {"recurring_schedule_id", "assessment_date"}
+                )
+        }
+)
 public class ComplianceAssessment {
 
     @Id
@@ -43,6 +52,10 @@ public class ComplianceAssessment {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewed_by")
     private User reviewedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recurring_schedule_id")
+    private RecurringSchedule recurringSchedule;
 
     private LocalDateTime reviewedAt;
 
@@ -95,4 +108,12 @@ public class ComplianceAssessment {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+
+    public RecurringSchedule getRecurringSchedule() {
+        return recurringSchedule;
+    }
+
+    public void setRecurringSchedule(RecurringSchedule recurringSchedule) {
+        this.recurringSchedule = recurringSchedule;
+    }
 }

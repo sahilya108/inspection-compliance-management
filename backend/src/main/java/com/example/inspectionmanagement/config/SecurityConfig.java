@@ -39,6 +39,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/audit-logs/**").hasRole("SYSTEM_ADMIN")
                         .requestMatchers("/api/users/me/password").authenticated()
                         .requestMatchers("/api/users/**").hasRole("SYSTEM_ADMIN")
+                        .requestMatchers(
+                                "/api/recurring-schedules/**"
+                        ).hasAnyRole("SYSTEM_ADMIN", "ORG_ADMIN", "MANAGER")
                         .anyRequest().authenticated())
 
                 .addFilterBefore(jwtFilter,
