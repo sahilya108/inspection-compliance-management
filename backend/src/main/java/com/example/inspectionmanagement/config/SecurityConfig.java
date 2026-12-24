@@ -42,6 +42,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/recurring-schedules/**"
                         ).hasAnyRole("SYSTEM_ADMIN", "ORG_ADMIN", "MANAGER")
+                        .requestMatchers("/api/reports/analytics/**")
+                        .hasAnyRole("SYSTEM_ADMIN", "ORG_ADMIN", "MANAGER")
                         .anyRequest().authenticated())
 
                 .addFilterBefore(jwtFilter,
