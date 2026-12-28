@@ -1,6 +1,7 @@
-
 package com.example.inspectionmanagement.security;
 
+import com.example.inspectionmanagement.entity.User;
+import com.example.inspectionmanagement.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,12 +19,16 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
     private final CustomUserDetailsService userDetailsService;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
+            UserRepository userRepository,
             CustomUserDetailsService userDetailsService) {
+
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
         this.userDetailsService = userDetailsService;
     }
 
@@ -37,20 +42,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
+
             String token = header.substring(7);
 
             try {
                 String email = jwtService.extractEmail(token);
 
-                if (email != null &&
-                        SecurityContextHolder.getContext()
-                                .getAuthentication() == null) {
+                if (SecurityContextHolder.getContext()
+                        .getAuthentication() == null) {
 
-                    UserDetails userDetails =
-                            userDetailsService.loadUserByUsername(email);
+                    User user = userRepository.findByEmail(email)
+                            .orElse(null);
 
-                    if (jwtService.isTokenValid(token, email)
-                            && userDetails.isEnabled()) {
+                    if (user != null && user.isActive()
+                            && jwtService.isTokenValid(
+                            token,
+                            email,
+                            user.getTokenVersion())) {
+
+                        UserDetails userDetails =
+                                userDetailsService.loadUserByUsername(email);
 
                         UsernamePasswordAuthenticationToken authentication =
                                 new UsernamePasswordAuthenticationToken(
@@ -66,6 +77,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 .setAuthentication(authentication);
                     }
                 }
+
             } catch (Exception ignored) {
                 SecurityContextHolder.clearContext();
             }

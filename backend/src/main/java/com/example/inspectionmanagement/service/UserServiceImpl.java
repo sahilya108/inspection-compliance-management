@@ -1,10 +1,9 @@
-
 package com.example.inspectionmanagement.service;
 
 import com.example.inspectionmanagement.dto.*;
 import com.example.inspectionmanagement.entity.User;
+import com.example.inspectionmanagement.enums.Role;
 import com.example.inspectionmanagement.repository.UserRepository;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,6 +22,7 @@ public class UserServiceImpl implements UserService {
     public UserServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -48,8 +48,11 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
+
         return userRepository.findAll()
-                .stream().map(UserResponse::from).toList();
+                .stream()
+                .map(UserResponse::from)
+                .toList();
     }
 
     @Override
@@ -59,7 +62,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse updateUser(Long id, UpdateUserRequest request) {
+    public UserResponse updateUser(
+            Long id,
+            UpdateUserRequest request) {
 
         User user = findUser(id);
 
@@ -67,26 +72,61 @@ public class UserServiceImpl implements UserService {
                 .filter(existing -> !existing.getId().equals(id))
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(
-                            HttpStatus.CONFLICT, "Email already registered");
+                            HttpStatus.CONFLICT,
+                            "Email already registered");
                 });
+
+        boolean securityChanged =
+                !user.getEmail().equals(request.email())
+                        || user.getRole() != request.role();
+
+        if (user.getRole() == Role.SYSTEM_ADMIN
+                && request.role() != Role.SYSTEM_ADMIN
+                && user.isActive()
+                && userRepository.countByRoleAndActiveTrue(
+                Role.SYSTEM_ADMIN) <= 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cannot change the role of the last active System Admin");
+        }
 
         user.setFullName(request.fullName());
         user.setEmail(request.email());
         user.setRole(request.role());
+
+        if (securityChanged) {
+            user.setTokenVersion(user.getTokenVersion() + 1);
+        }
 
         return UserResponse.from(userRepository.save(user));
     }
 
     @Override
     public void deactivateUser(Long id) {
+
         User user = findUser(id);
+
+        if (user.getRole() == Role.SYSTEM_ADMIN
+                && user.isActive()
+                && userRepository.countByRoleAndActiveTrue(
+                Role.SYSTEM_ADMIN) <= 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cannot deactivate the last active System Admin");
+        }
+
         user.setActive(false);
+        user.setTokenVersion(user.getTokenVersion() + 1);
+
         userRepository.save(user);
     }
 
     @Override
     public void changePassword(
-            String email, ChangePasswordRequest request) {
+            String email,
+            ChangePasswordRequest request) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -94,15 +134,28 @@ public class UserServiceImpl implements UserService {
 
         if (!passwordEncoder.matches(
                 request.currentPassword(), user.getPassword())) {
+
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Current password is incorrect");
+                    HttpStatus.BAD_REQUEST,
+                    "Current password is incorrect");
+        }
+
+        if (passwordEncoder.matches(
+                request.newPassword(), user.getPassword())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "New password must be different from current password");
         }
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
+        user.setTokenVersion(user.getTokenVersion() + 1);
+
         userRepository.save(user);
     }
 
     private User findUser(Long id) {
+
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "User not found"));
