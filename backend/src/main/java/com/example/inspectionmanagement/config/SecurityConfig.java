@@ -44,6 +44,11 @@ public class SecurityConfig {
                         ).hasAnyRole("SYSTEM_ADMIN", "ORG_ADMIN", "MANAGER")
                         .requestMatchers("/api/reports/analytics/**")
                         .hasAnyRole("SYSTEM_ADMIN", "ORG_ADMIN", "MANAGER")
+                        .requestMatchers("/api/system-settings/**")
+                        .hasRole("SYSTEM_ADMIN")
+
+                        .requestMatchers("/api/master-data/**")
+                        .hasRole("SYSTEM_ADMIN")
                         .anyRequest().authenticated())
 
                 .addFilterBefore(jwtFilter,
